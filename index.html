@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Eş Anlamlı Kelimeler Treni - 4. Sınıf</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+body {
+margin: 0;
+padding: 0;
+overflow: hidden;
+font-family: 'Poppins', sans-serif;
+background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 50%, #f4e4bc 100%);
+height: 100vh;
+user-select: none;
+-webkit-user-select: none;
+touch-action: none; /* Prevent zoom/scroll on mobile */
+}
+
+/* --- BACKGROUND SCENERY --- */
+.landscape {
+position: absolute;
+bottom: 0;
+width: 100%;
+height: 100%;
+z-index: 1;
+pointer-events: none;
+}
+
+.mountains {
+position: absolute;
+bottom: 100px; /* Adjusted for mobile view */
+width: 100%;
+height: 300px;
+background-repeat: no-repeat;
+background-size: cover;
+opacity: 0.6;
+}
+
+.mountain-shape {
+position: absolute;
+bottom: 0;
+width: 0;
+height: 0;
+border-style: solid;
+}
+.m1 { border-width: 0 15vw 25vh 15vw; border-color: transparent transparent #a39274 transparent; left: 10%; }
+.m2 { border-width: 0 20vw 35vh 20vw; border-color: transparent transparent #8f7d61 transparent; left: 30%; z-index: -1; }
+.m3 { border-width: 0 12vw 18vh 12vw; border-color: transparent transparent #bfae8f transparent; left: 60%; }
+.m4 { border-width: 0 25vw 40vh 25vw; border-color: transparent transparent #9c896d transparent; left: 75%; z-index: -2; }
+
+.cactus {
+position: absolute;
+bottom: 110px;
+background: #4a8f4a;
+border-radius: 20px;
+}
+.c1 { width: 20px; height: 60px; left: 5%; }
+.c1::before { content:''; position: absolute; width: 15px; height: 30px; background: #4a8f4a; left: -10px; top: 15px; border-radius: 10px 0 0 10px; }
+.c1::after { content:''; position: absolute; width: 15px; height: 30px; background: #4a8f4a; right: -10px; top: 10px; border-radius: 0 10px 10px 0; }
+
+.tracks {
+position: absolute;
+bottom: 20px;
+width: 100%;
+height: 20px;
+background: #5c4033;
+border-top: 4px solid #333;
+border-bottom: 4px solid #333;
+z-index: 5;
+}
+.sleeper {
+position: absolute;
+top: 2px;
+width: 15px;
+height: 16px;
+background: #2a1d15;
+}
+
+/* --- UI ELEMENTS --- */
+#ui-layer {
+position: absolute;
+top: 10px;
+left: 10px;
+right: 10px;
+z-index: 100;
+display: flex;
+justify-content: space-between;
+font-size: 20px;
+color: #333;
+pointer-events: none; /* Allow clicking through UI area */
+}
+.score-board {
+background: rgba(255,255,255,0.9);
+padding: 8px 15px;
+border-radius: 15px;
+border: 2px solid #333;
+box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+font-weight: bold;
+margin-bottom: 5px;
+pointer-events: auto;
+}
+
+.ui-group-left, .ui-group-right {
+display: flex;
+flex-direction: column;
+gap: 5px;
+}
+
+/* --- GAME ELEMENTS --- */
+#game-area {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+z-index: 10;
+overflow: hidden;
+}
+
+/* The Blimp/Balloon */
+.balloon {
+position: absolute;
+width: 140px;
+height: 80px;
+background: radial-gradient(circle at 30% 30%, #f0f0f0, #a0a0a0);
+border-radius: 50%;
+display: flex;
+justify-content: center;
+align-items: center;
+font-size: 24px;
+font-weight: bold;
+color: #222;
+cursor: pointer;
+box-shadow: 0 10px 20px rgba(0,0,0,0.3), inset 0 0 20px rgba(255,255,255,0.8);
+transition: transform 0.1s;
+border: 1px solid #888;
+z-index: 20;
+/* Improved touch target */
+touch-action: manipulation;
+}
+/* Fins */
+.balloon::before {
+content: '';
+position: absolute;
+right: -10px;
+width: 30px;
+height: 50px;
+background: #888;
+border-radius: 50%;
+z-index: -1;
+clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+transform: rotate(90deg);
+}
+/* Cabin */
+.balloon::after {
+content: '';
+position: absolute;
+bottom: -8px;
+width: 40px;
+height: 12px;
+background: #444;
+border-radius: 5px;
+}
+
+.balloon:active {
+transform: scale(0.95);
+}
+.balloon.falling {
+transition: all 1s ease-in;
+z-index: 50; 
+}
+
+/* --- THE TRAIN --- */
+#train-container {
+position: absolute;
+bottom: 45px;
+left: 50%;
+transform: translateX(-50%); /* Base transform */
+width: 600px;
+height: 200px;
+z-index: 15;
+display: flex;
+align-items: flex-end;
+justify-content: center;
+transform-origin: bottom center; /* Important for scaling */
+}
+
+/* Responsive Scaling for Train */
+@media (max-width: 650px) {
+#train-container {
+transform: translateX(-50%) scale(0.7);
+}
+.balloon {
+width: 110px;
+height: 65px;
+font-size: 18px;
+}
+}
+@media (max-width: 400px) {
+#train-container {
+transform: translateX(-50%) scale(0.55);
+bottom: 35px;
+}
+.balloon {
+width: 90px;
+height: 55px;
+font-size: 16px;
+}
+#ui-layer {
+font-size: 16px;
+}
+h1 { font-size: 32px; }
+}
+
+/* Locomotive Engine */
+.engine {
+width: 140px;
+height: 120px;
+background: #b71c1c;
+border: 3px solid #5a0000;
+border-radius: 10px;
+position: relative;
+margin-left: 10px;
+box-shadow: 5px 5px 15px rgba(0,0,0,0.4);
+}
+.chimney {
+position: absolute;
+top: -40px;
+right: 20px;
+width: 30px;
+height: 40px;
+background: #333;
+border-top: 5px solid #000;
+}
+.smoke {
+position: absolute;
+top: -60px;
+right: 25px;
+width: 20px;
+height: 20px;
+background: rgba(255,255,255,0.6);
+border-radius: 50%;
+animation: smokeRise 2s infinite;
+}
+@keyframes smokeRise {
+0% { transform: translateY(0) scale(1); opacity: 0.8; }
+100% { transform: translateY(-50px) scale(2); opacity: 0; }
+}
+.cab-window {
+position: absolute;
+top: 20px;
+left: 10px;
+width: 40px;
+height: 40px;
+background: #81d4fa;
+border: 2px solid #333;
+}
+.cowcatcher {
+position: absolute;
+bottom: 0;
+right: -30px;
+width: 0;
+height: 0;
+border-style: solid;
+border-width: 0 0 40px 30px;
+border-color: transparent transparent #fdd835 transparent;
+}
+
+/* The Wagon */
+.wagon {
+width: 350px;
+height: 100px;
+background: #5d4037;
+border: 4px solid #3e2723;
+border-radius: 5px;
+position: relative;
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 10px;
+margin-right: 5px;
+box-shadow: 5px 5px 15px rgba(0,0,0,0.4);
+}
+
+.wagon-text {
+background: #8d6e63;
+width: 95%;
+height: 85%;
+border: 2px dashed #3e2723;
+display: flex;
+justify-content: center;
+align-items: center;
+text-align: center;
+color: #fff;
+font-size: 24px;
+font-weight: bold;
+padding: 5px;
+border-radius: 5px;
+line-height: 1.2;
+}
+.wagon-label {
+position: absolute;
+top: -30px;
+background: #ffeb3b;
+color: #000;
+padding: 2px 10px;
+border-radius: 5px;
+font-size: 14px;
+font-weight: bold;
+border: 1px solid #333;
+}
+
+.wheel {
+position: absolute;
+bottom: -20px;
+width: 30px;
+height: 30px;
+background: #333;
+border: 3px solid #757575;
+border-radius: 50%;
+animation: rotateWheel 2s linear infinite;
+}
+.wheel-inner {
+width: 100%; height: 100%;
+border-radius: 50%;
+border: 2px dashed #999;
+}
+@keyframes rotateWheel { to { transform: rotate(360deg); } }
+
+/* Floating Feedback */
+.float-text {
+position: absolute;
+font-weight: bold;
+font-size: 30px;
+pointer-events: none;
+animation: floatUp 1s ease-out forwards;
+z-index: 100;
+text-shadow: 1px 1px 0 #fff;
+}
+@keyframes floatUp {
+0% { transform: translateY(0); opacity: 1; }
+100% { transform: translateY(-50px); opacity: 0; }
+}
+
+/* Screens */
+#start-screen, #end-screen {
+position: absolute;
+top: 0; left: 0; width: 100%; height: 100%;
+background: rgba(0,0,0,0.8);
+display: flex;
+flex-direction: column;
+justify-content: center;
+align-items: center;
+z-index: 200;
+color: white;
+text-align: center;
+padding: 20px;
+box-sizing: border-box;
+}
+button {
+padding: 15px 40px;
+font-size: 24px;
+background: #ff9800;
+border: none;
+border-radius: 50px;
+color: white;
+cursor: pointer;
+font-family: 'Poppins', sans-serif;
+box-shadow: 0 5px 0 #e65100;
+transition: transform 0.1s;
+margin-top: 20px;
+}
+button:active {
+transform: translateY(4px);
+box-shadow: 0 1px 0 #e65100;
+}
+h1 { margin-bottom: 20px; font-size: 48px; color: #ffeb3b; text-shadow: 2px 2px #d50000; line-height: 1.1; }
+p { font-size: 22px; margin-bottom: 10px; max-width: 600px;}
+
+.heart-icon { color: red; }
+
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<div class="landscape">
+<div class="mountains">
+<div class="mountain-shape m1"></div>
+<div class="mountain-shape m2"></div>
+<div class="mountain-shape m3"></div>
+<div class="mountain-shape m4"></div>
+</div>
+<div class="cactus c1"></div>
+<div class="tracks" id="tracks"></div>
+</div>
+
+<!-- UI -->
+<div id="ui-layer">
+<div class="ui-group-left">
+<div class="score-board">Soru: <span id="q-num">1</span>/15</div>
+<div class="score-board">Puan: <span id="score">0</span></div>
+</div>
+<div class="ui-group-right">
+<div class="score-board">Can: <span id="lives" style="color:red">4</span> <span class="heart-icon">♥</span></div>
+</div>
+</div>
+
+<!-- Game Area -->
+<div id="game-area"></div>
+
+<!-- Train -->
+<div id="train-container">
+<!-- Wagon -->
+<div class="wagon">
+<div class="wagon-label">EŞ ANLAM</div>
+<div class="wagon-text" id="question-text">
+KELİME
+</div>
+<div class="wheel" style="left: 40px;"> <div class="wheel-inner"></div> </div>
+<div class="wheel" style="right: 40px;"> <div class="wheel-inner"></div> </div>
+</div>
+
+<!-- Connector -->
+<div style="width: 20px; height: 10px; background: #333; align-self: center; margin-bottom: 20px;"></div>
+
+<!-- Engine -->
+<div class="engine">
+<div class="chimney"></div>
+<div class="smoke"></div>
+<div class="cab-window"></div>
+<div class="cowcatcher"></div>
+<div class="wheel" style="left: 20px;"> <div class="wheel-inner"></div> </div>
+<div class="wheel" style="right: 20px;"> <div class="wheel-inner"></div> </div>
+<div style="position: absolute; top: 35px; right: 10px; color: gold; font-size: 24px; font-weight: bold;">4</div>
+</div>
+</div>
+
+<!-- Start Screen -->
+<div id="start-screen">
+<h1>Eş Anlamlılar Treni</h1>
+<p>Vagondaki kelimenin <b>eş anlamlısını</b> taşıyan zepline tıkla!</p>
+<p style="font-size: 18px; color: #ddd;">4 Canın Var. Yanlış yaparsan soru geçer!</p>
+<button onclick="startGame()">OYUNA BAŞLA</button>
+</div>
+
+<!-- End Screen -->
+<div id="end-screen" style="display: none;">
+<h1 id="end-title">Oyun Bitti!</h1>
+<p>Toplam Puanın: <span id="final-score">0</span></p>
+<button onclick="startGame()">TEKRAR OYNA</button>
+</div>
+
+<script>
+// 4. Sınıf Eş Anlamlı Kelimeler
+const synonymsDB = [
+{ q: "Mektep", a: "Okul", opts: ["Bahçe", "Okul", "Sınıf"] },
+{ q: "Talebe", a: "Öğrenci", opts: ["Öğrenci", "Öğretmen", "Müdür"] },
+{ q: "Al", a: "Kırmızı", opts: ["Beyaz", "Mavi", "Kırmızı"] },
+{ q: "Kara", a: "Siyah", opts: ["Siyah", "Ak", "Yeşil"] },
+{ q: "Muallim", a: "Öğretmen", opts: ["Doktor", "Öğretmen", "Veli"] },
+{ q: "Hekim", a: "Doktor", opts: ["Doktor", "Hemşire", "Hasta"] },
+{ q: "Konuk", a: "Misafir", opts: ["Ev Sahibi", "Misafir", "Komşu"] },
+{ q: "Armağan", a: "Hediye", opts: ["Ödül", "Hediye", "Ceza"] },
+{ q: "Yıl", a: "Sene", opts: ["Ay", "Gün", "Sene"] },
+{ q: "Güz", a: "Sonbahar", opts: ["Yaz", "Kış", "Sonbahar"] },
+{ q: "Vakit", a: "Zaman", opts: ["Saat", "Zaman", "Dakika"] },
+{ q: "Sözcük", a: "Kelime", opts: ["Hece", "Kelime", "Harf"] },
+{ q: "Tümce", a: "Cümle", opts: ["Cümle", "Satır", "Metin"] },
+{ q: "İhtiyar", a: "Yaşlı", opts: ["Genç", "Yaşlı", "Bebek"] },
+{ q: "Yoksul", a: "Fakir", opts: ["Zengin", "Fakir", "Cömert"] },
+{ q: "Savaş", a: "Harp", opts: ["Barış", "Harp", "Kavga"] },
+{ q: "Sulh", a: "Barış", opts: ["Savaş", "Barış", "Dövüş"] },
+{ q: "Beyaz", a: "Ak", opts: ["Siyah", "Ak", "Gri"] },
+{ q: "Uzak", a: "Irak", opts: ["Yakın", "Irak", "Öte"] },
+{ q: "Nehir", a: "Irmak", opts: ["Göl", "Deniz", "Irmak"] }
+];
+
+let questions = []; // Shuffled subset
+let currentQIndex = 0;
+let score = 0;
+let lives = 4;
+let gameActive = false;
+let balloons = [];
+let animationFrameId;
+
+const uiScore = document.getElementById('score');
+const uiQNum = document.getElementById('q-num');
+const uiLives = document.getElementById('lives');
+const qText = document.getElementById('question-text');
+const gameArea = document.getElementById('game-area');
+const startScreen = document.getElementById('start-screen');
+const endScreen = document.getElementById('end-screen');
+const endTitle = document.getElementById('end-title');
+const finalScore = document.getElementById('final-score');
+
+// Raylara travers ekle
+const tracks = document.getElementById('tracks');
+for(let i=0; i<60; i++) {
+let sl = document.createElement('div');
+sl.className = 'sleeper';
+sl.style.left = (i * 40) + 'px';
+tracks.appendChild(sl);
+}
+
+// Shuffle array utility
+function shuffle(array) {
+for (let i = array.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[array[i], array[j]] = [array[j], array[i]];
+}
+return array;
+}
+
+function startGame() {
+score = 0;
+lives = 4;
+currentQIndex = 0;
+gameActive = true;
+
+// Pick 15 random questions
+questions = shuffle([...synonymsDB]).slice(0, 15);
+
+uiScore.innerText = score;
+uiLives.innerText = lives;
+startScreen.style.display = 'none';
+endScreen.style.display = 'none';
+
+loadQuestion();
+gameLoop();
+}
+
+function loadQuestion() {
+if (!gameActive) return;
+
+if (currentQIndex >= questions.length) {
+gameOver(true); // Win/Finished
+return;
+}
+
+// Clear old balloons
+gameArea.innerHTML = '';
+balloons = [];
+
+const q = questions[currentQIndex];
+uiQNum.innerText = currentQIndex + 1;
+qText.innerText = q.q;
+
+// Spawn balloons
+spawnBalloons(q.opts, q.a);
+}
+
+function spawnBalloons(options, correctAnswer) {
+// Shuffle options
+const shuffledOpts = shuffle([...options]);
+
+// Lanes for vertical spacing
+const lanes = [5, 25, 45]; // percentage from top
+
+shuffledOpts.forEach((val, index) => {
+const b = document.createElement('div');
+b.className = 'balloon';
+b.innerText = val;
+
+// Random start properties
+const speed = (Math.random() * 1.5) + 1.0; // Speed adjustment
+const direction = Math.random() > 0.5 ? 1 : -1; 
+
+let startX;
+// Start a bit further out for mobile
+if(direction === 1) {
+startX = -160; 
+} else {
+startX = window.innerWidth + 160; 
+}
+
+b.style.top = lanes[index % lanes.length] + (Math.random() * 10) + '%';
+b.style.left = startX + 'px';
+
+const balloonData = {
+element: b,
+x: startX,
+speed: speed * direction,
+value: val,
+isCorrect: val === correctAnswer,
+clicked: false
+};
+
+// Use pointerup for better mobile response than click
+b.onpointerup = (e) => {
+e.preventDefault(); // prevent mouse emulation
+handleBalloonClick(balloonData);
+};
+
+gameArea.appendChild(b);
+balloons.push(balloonData);
+});
+}
+
+function handleBalloonClick(bData) {
+if(!gameActive || bData.clicked) return;
+
+bData.clicked = true;
+
+if (bData.isCorrect) {
+// CORRECT
+showFeedback(bData.element, "+10", "#4caf50");
+score += 10;
+uiScore.innerText = score;
+animateDrop(bData); // Will load next question after animation
+} else {
+// WRONG
+showFeedback(bData.element, "-5", "#f44336");
+score -= 5;
+lives--;
+uiScore.innerText = score;
+uiLives.innerText = lives;
+
+bData.element.style.backgroundColor = "#ffcdd2"; // Red tint
+bData.element.style.borderColor = "#d32f2f";
+
+// Logic: Move to next question immediately on wrong answer (after short delay)
+gameArea.style.pointerEvents = 'none'; // Prevent multiple clicks during transition
+
+setTimeout(() => {
+if(lives <= 0) {
+gameOver(false);
+} else {
+currentQIndex++;
+gameArea.style.pointerEvents = 'auto';
+loadQuestion();
+}
+}, 1000);
+}
+}
+
+function showFeedback(element, text, color) {
+const rect = element.getBoundingClientRect();
+const fb = document.createElement('div');
+fb.className = 'float-text';
+fb.innerText = text;
+fb.style.color = color;
+fb.style.left = rect.left + 'px';
+fb.style.top = rect.top + 'px';
+document.body.appendChild(fb);
+setTimeout(() => fb.remove(), 1000);
+}
+
+function animateDrop(bData) {
+const el = bData.element;
+const rect = el.getBoundingClientRect();
+
+// Stop movement
+bData.speed = 0; 
+
+// Switch to fixed positioning
+el.style.left = rect.left + 'px';
+el.style.top = rect.top + 'px';
+el.style.position = 'fixed'; 
+
+void el.offsetWidth; // Force reflow
+el.classList.add('falling');
+
+// Calculate Wagon Center
+const wagonRect = qText.getBoundingClientRect();
+const targetX = wagonRect.left + (wagonRect.width / 2) - (rect.width / 2);
+const targetY = wagonRect.top + (wagonRect.height / 2) - (rect.height / 2);
+
+el.style.left = targetX + 'px';
+el.style.top = targetY + 'px';
+el.style.transform = 'scale(0.5)'; 
+
+setTimeout(() => {
+el.style.opacity = '0';
+setTimeout(() => {
+currentQIndex++;
+loadQuestion();
+}, 400);
+}, 800);
+}
+
+function gameLoop() {
+if (!gameActive) return;
+
+const width = window.innerWidth;
+
+balloons.forEach(b => {
+if (!b.clicked && b.speed !== 0) {
+b.x += b.speed;
+
+// Wrap around logic
+if (b.speed > 0 && b.x > width + 160) {
+b.x = -160;
+}
+if (b.speed < 0 && b.x < -160) {
+b.x = width + 160;
+}
+
+b.element.style.left = b.x + 'px';
+}
+});
+
+animationFrameId = requestAnimationFrame(gameLoop);
+}
+
+function gameOver(completed) {
+gameActive = false;
+cancelAnimationFrame(animationFrameId);
+gameArea.style.pointerEvents = 'auto';
+
+if(completed) {
+endTitle.innerText = "Tebrikler!";
+endTitle.style.color = "#4caf50";
+} else {
+endTitle.innerText = "Canın Bitti!";
+endTitle.style.color = "#f44336";
+}
+
+finalScore.innerText = score;
+endScreen.style.display = 'flex';
+}
+
+// Handle Resize
+window.addEventListener('resize', () => {
+// Simple logic to keep things running, 
+// layout is handled mostly by CSS
+});
+
+</script>
+</body>
+</html>
